@@ -6,15 +6,25 @@
 !define APP_PUBLISHER "MailLite"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\MailLite"
 
+!ifndef APP_ICON
+  !define APP_ICON "../src/MailLite.Desktop/app.ico"
+!endif
+!ifndef PUBLISH_DIR
+  !define PUBLISH_DIR "../publish"
+!endif
+!ifndef OUTFILE
+  !define OUTFILE "MailLite-Setup.exe"
+!endif
+
 Name "${APP_NAME} ${APP_VERSION}"
-OutFile "MailLite-Setup.exe"
+OutFile "${OUTFILE}"
 InstallDir "$PROGRAMFILES64\${APP_NAME}"
 InstallDirRegKey HKLM "Software\${APP_NAME}" "InstallDir"
 RequestExecutionLevel admin
 Unicode true
 
-!define MUI_ICON "../src/MailLite.Desktop/app.ico"
-!define MUI_UNICON "../src/MailLite.Desktop/app.ico"
+!define MUI_ICON "${APP_ICON}"
+!define MUI_UNICON "${APP_ICON}"
 !define MUI_ABORTWARNING
 
 !insertmacro MUI_PAGE_WELCOME
@@ -29,7 +39,7 @@ Unicode true
 
 Section "Install"
   SetOutPath "$INSTDIR"
-  File /r "../publish/*.*"
+  File /r "${PUBLISH_DIR}/*.*"
 
   WriteRegStr HKLM "Software\${APP_NAME}" "InstallDir" "$INSTDIR"
   WriteRegStr HKLM "${UNINSTALL_KEY}" "DisplayName" "${APP_NAME} ${APP_VERSION}"
