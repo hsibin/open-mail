@@ -1,23 +1,9 @@
-# Dependencies
+bin/
+obj/
+.vs/
 node_modules/
-
-# Build output
-dist/
-dist-electron/
-release/
-
-# Logs
-*.log
-npm-debug.log*
-
-# Editor
-.vscode/
-.idea/
-
-# OS
+src/MailLite.UI/dist/
+src/MailLite.UI/tsconfig.tsbuildinfo
+publish/
+*.user
 .DS_Store
-Thumbs.db
-
-# Env
-.env
-.env.local
