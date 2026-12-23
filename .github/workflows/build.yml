@@ -48,13 +48,22 @@ jobs:
           "$nsis" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           & "$nsis\makensis.exe" /VERSION
 
+      - name: Verify publish output
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Path publish -Recurse -File
+          Write-Host "publish file count: $($files.Count)"
+          if ($files.Count -eq 0) { throw "publish directory is empty" }
+
       - name: Build installer
         shell: pwsh
         run: |
           $root = $env:GITHUB_WORKSPACE
           $icon = Join-Path $root 'src\MailLite.Desktop\app.ico'
+          $pubFiles = Join-Path (Join-Path $root 'publish') '*.*'
           $out = Join-Path $root 'MailLite-Setup.exe'
-          makensis "/DAPP_ICON=$icon" '/DPUBLISH_FILES=publish\*.*' "/DOUTFILE=$out" installer/MailLite.nsi
+          Write-Host "PUBLISH_FILES=$pubFiles"
+          makensis "/DAPP_ICON=$icon" "/DPUBLISH_FILES=$pubFiles" "/DOUTFILE=$out" installer/MailLite.nsi
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload installer artifact
