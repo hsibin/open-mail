@@ -27,25 +27,42 @@ public partial class MainWindow : Window
             return;
         }
 
-        await Web.EnsureCoreWebView2Async();
-        Web.CoreWebView2.SetVirtualHostNameToFolderMapping(
-            "maillite.local", uiDir, CoreWebView2HostResourceAccessKind.Allow);
-        Web.CoreWebView2.WebMessageReceived += OnWebMessageReceived;
-        Web.CoreWebView2.Navigate("https://maillite.local/index.html");
+        try
+        {
+            await Web.EnsureCoreWebView2Async();
+            Web.CoreWebView2.SetVirtualHostNameToFolderMapping(
+                "maillite.local", uiDir, CoreWebView2HostResourceAccessKind.Allow);
+            Web.CoreWebView2.WebMessageReceived += OnWebMessageReceived;
+            Web.CoreWebView2.Navigate("https://maillite.local/index.html");
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"WebView2 初始化失败：{ex.Message}\n请安装 Microsoft Edge WebView2 Runtime 后重试。",
+                "MailLite", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private async void OnWebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
+        // 前端 postMessage 发送的是对象，必须用 WebMessageAsJson 读取，TryGetWebMessageAsString 会失败
+        var requestJson = e.WebMessageAsJson;
         try
         {
-            var response = await _bridge.HandleAsync(e.TryGetWebMessageAsString(), OpenExternal);
+            var response = await _bridge.HandleAsync(requestJson, OpenExternal);
             Web.CoreWebView2?.PostWebMessageAsJson(response);
         }
         catch (Exception ex)
         {
+            string id = "";
+            try
+            {
+                using var doc = JsonDocument.Parse(requestJson);
+                if (doc.RootElement.TryGetProperty("id", out var idEl)) id = idEl.ToString();
+            }
+            catch { }
             Web.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(new
             {
-                id = "",
+                id,
                 ok = false,
                 error = ex.Message
             }));

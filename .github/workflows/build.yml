@@ -1,8 +1,8 @@
-name: Build Windows EXE
+name: Build Windows Installer
 
 on:
   push:
-    branches: [main]
+    branches: [main, maillite-build]
   workflow_dispatch:
 
 jobs:
@@ -30,21 +30,32 @@ jobs:
       - name: Run unit tests
         run: dotnet test tests/MailLite.Core.Tests/MailLite.Core.Tests.csproj -c Release --nologo
 
-      - name: Publish single-file Windows EXE
+      - name: Publish Windows app
         run: >
           dotnet publish src/MailLite.Desktop/MailLite.Desktop.csproj
           -c Release -r win-x64 --self-contained true
-          -p:PublishSingleFile=true
-          -p:IncludeNativeLibrariesForSelfExtract=true
-          -p:IncludeAllContentForSelfExtract=true
-          -p:EnableCompressionInSingleFile=true
+          -p:PublishSingleFile=false
           -p:DebugType=None
           -o publish
 
-      - name: Upload EXE artifact
+      - name: Ensure NSIS
+        shell: pwsh
+        run: |
+          $nsis = "${env:ProgramFiles(x86)}\NSIS"
+          if (-not (Test-Path "$nsis\makensis.exe")) {
+            choco install nsis -y --no-progress
+          }
+          "$nsis" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & "$nsis\makensis.exe" /VERSION
+
+      - name: Build installer
+        shell: pwsh
+        run: makensis installer/MailLite.nsi
+
+      - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MailLite-win-x64
-          path: publish/MailLite.exe
+          name: MailLite-Setup
+          path: installer/MailLite-Setup.exe
           if-no-files-found: error
           retention-days: 30

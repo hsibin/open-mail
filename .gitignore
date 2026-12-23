@@ -5,5 +5,6 @@ node_modules/
 src/MailLite.UI/dist/
 src/MailLite.UI/tsconfig.tsbuildinfo
 publish/
+*.exe
 *.user
 .DS_Store
