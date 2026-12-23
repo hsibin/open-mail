@@ -9,8 +9,8 @@
 !ifndef APP_ICON
   !define APP_ICON "../src/MailLite.Desktop/app.ico"
 !endif
-!ifndef PUBLISH_DIR
-  !define PUBLISH_DIR "../publish"
+!ifndef PUBLISH_FILES
+  !define PUBLISH_FILES "../publish/*.*"
 !endif
 !ifndef OUTFILE
   !define OUTFILE "MailLite-Setup.exe"
@@ -39,7 +39,7 @@ Unicode true
 
 Section "Install"
   SetOutPath "$INSTDIR"
-  File /r "${PUBLISH_DIR}/*.*"
+  File /r "${PUBLISH_FILES}"
 
   WriteRegStr HKLM "Software\${APP_NAME}" "InstallDir" "$INSTDIR"
   WriteRegStr HKLM "${UNINSTALL_KEY}" "DisplayName" "${APP_NAME} ${APP_VERSION}"

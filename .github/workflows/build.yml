@@ -52,7 +52,10 @@ jobs:
         shell: pwsh
         run: |
           $root = $env:GITHUB_WORKSPACE
-          makensis "/DAPP_ICON=$root/src/MailLite.Desktop/app.ico" "/DPUBLISH_DIR=$root/publish" "/DOUTFILE=$root/MailLite-Setup.exe" installer/MailLite.nsi
+          $icon = Join-Path $root 'src\MailLite.Desktop\app.ico'
+          $out = Join-Path $root 'MailLite-Setup.exe'
+          makensis "/DAPP_ICON=$icon" '/DPUBLISH_FILES=publish\*.*' "/DOUTFILE=$out" installer/MailLite.nsi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
